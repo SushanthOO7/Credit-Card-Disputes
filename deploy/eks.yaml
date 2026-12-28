@@ -1,0 +1,56 @@
+# Example workload. Configure RDS, OpenSearch, Bedrock model access, Guardrails,
+# service account IAM permissions, network policies and secret before deploying.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dispute-demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dispute-api
+  namespace: dispute-demo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: dispute-api}
+  template:
+    metadata:
+      labels: {app: dispute-api}
+    spec:
+      serviceAccountName: dispute-api
+      containers:
+        - name: api
+          image: REPLACE_WITH_ECR_IMAGE
+          imagePullPolicy: Always
+          ports:
+            - {containerPort: 8000}
+          envFrom:
+            - secretRef: {name: dispute-api-config}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 1, memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dispute-api
+  namespace: dispute-demo
+spec:
+  selector: {app: dispute-api}
+  ports:
+    - {port: 80, targetPort: 8000}

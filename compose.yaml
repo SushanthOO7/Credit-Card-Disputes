@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: disputes
+      POSTGRES_USER: disputes
+      POSTGRES_PASSWORD: synthetic-local-only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U disputes -d disputes"]
+      interval: 5s
+      retries: 10
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  api:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql+asyncpg://disputes:synthetic-local-only@db:5432/disputes
+      CHECKPOINT_URL: postgresql://disputes:synthetic-local-only@db:5432/disputes
+      APP_MODE: local
+      API_KEY: ${API_KEY:-change-this-local-key}
+    ports: ["8000:8000"]
+volumes:
+  pgdata:

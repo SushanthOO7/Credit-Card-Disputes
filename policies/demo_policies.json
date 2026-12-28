@@ -1,0 +1,6 @@
+[
+  {"id":"POL-FRAUD-01","title":"Unauthorized card transaction","reason":"fraud","text":"For a reported unauthorized posted transaction, verify account reference, transaction amount and merchant. Record the cardholder claim and available evidence. Escalate to a human reviewer before credit or denial; a report alone does not prove fraud."},
+  {"id":"POL-DUP-01","title":"Duplicate charge review","reason":"duplicate","text":"Compare posted transactions for matching merchant, amount, card suffix, and nearby posting times. Preserve both transaction references. A second similar charge is a signal for investigation, not proof of a duplicate. A reviewer decides any credit."},
+  {"id":"POL-SERVICE-01","title":"Service not received","reason":"service_not_received","text":"Record the purchase reference and claimed delivery date. Ask for merchant correspondence or delivery records where available. If supporting evidence is missing, request more evidence. A human reviewer approves final action."},
+  {"id":"POL-AMOUNT-01","title":"Incorrect amount","reason":"incorrect_amount","text":"Compare the posted amount against the receipt or agreed price. Collect an itemized receipt if missing. Route the discrepancy and supporting evidence to a human reviewer."}
+]
